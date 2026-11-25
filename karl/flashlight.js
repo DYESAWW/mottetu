@@ -16,7 +16,7 @@ document.addEventListener("touchmove", (e) => {
 function Fade(){
     let size = 150;
     let count = 0;
-    bg.style.setProperty("--reveal", "pointer");
+    bg.style.setProperty("--reveal", "deafult");
     const timer = setInterval(() => {
         if (count === 240) {
 
