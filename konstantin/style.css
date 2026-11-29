@@ -7,45 +7,48 @@ body {
 
 #cat {
 	position: absolute;
-	left: calc(50% - 64px);
+	left: calc(50% - 64px);   /* keskel: pool kassi laiusest (128px / 2) tagasi */
 	top:  calc(50% - 64px);
 	width: 128px; height: 128px;
 	transition: left .35s ease-out, top .35s ease-out;
 }
 
 .sprite {
-	width: 32px; height: 32px;        /* one frame size*/
+	width: 32px; height: 32px;        /* ühe kaadri suurus spraidilehel */
 	background: url("../assets/cat.png") no-repeat;
-	image-rendering: pixelated;
-	transform: scale(4);
+	image-rendering: pixelated;       /* teravad pikslid suurendamisel */
+	transform: scale(4);              /* 32px kaader -> 128px ekraanil */
 	transform-origin: top left;
 }
 
+/* !important, et see võidaks ka teised display-reeglid (nt kass peidetakse, kuni karp avatakse) */
 [hidden] {
 	display: none !important;
 }
 
 #floor {
-	--shake: 12px;                       /* earthquake strength */
+	--shake: 12px;  /* maavärina tugevus */
 }
  
-/* The floor is drawn on a pseudo-element, not on the body itself, so shaking it moves only
-   the background. Everything else on the page (cat, box, text) stays still. */
+/* Põrand joonistatakse pseudoelemendile.
+   Kõik muu lehel (kass, karp, tekst) püsib paigal, välja arvatud taust. */
 #floor::before {
 	content: "";
 	position: fixed;
-	inset: calc(var(--shake) * -2); 
+	inset: calc(var(--shake) * -2);   /* taust on ekraanist suurem, et värisemisel ei paistaks servi */
 	z-index: -1;
 	pointer-events: none;
 	background: url("../assets/floor.png");
-	background-size: calc(100vw / 33);
-	background-position: calc(var(--shake) * 2) calc(var(--shake) * 2);
+	background-size: calc(100vw / 33);   /* põrandaplaat = 1/33 ekraani laiusest */
+	background-position: calc(var(--shake) * 2) calc(var(--shake) * 2);   /* tasakaalustab inset'i nihke */
 }
 
+/* Maavärin algab 1.85 s pärast laadimist (sünkroonis karbi kukkumisega, vt --drop-time) */
 #floor::before {
 	animation: earthquake 0.6s steps(1, end) 1.85s both;
 }
  
+/* steps(1, end): iga võtmekaader hüppab järsult järgmisele, mitte ei liigu sujuvalt, nii tundub värin jõuline */
 @keyframes earthquake {
 	0%   { translate: 0 0; }
 	10%  { translate: calc(var(--shake) * -1)   calc(var(--shake) * 0.5); }
@@ -61,15 +64,13 @@ body {
 
 
 
-/* ---- box (clicked to reveal the cat) ---- */
-
-
+/* ---- karp ---- */
 :root {
-	--drop-time: 2s;                     /* box fall duration, shared with the box's shadow */
+	--drop-time: 2s;  /* karbi kukkumise kestus, jagatud karbi varjuga */
 }
 
 #box {
-	--drop-distance: calc(50vh + 64px);
+	--drop-distance: calc(50vh + 64px);   /* vahemaa ekraani ülaservast karbi lõppasukohani */
 	animation: drop-from-above var(--drop-time) ease-in-out both;
 	position: absolute;
 	left: calc(50% - 64px);
@@ -79,19 +80,20 @@ body {
 }
 
 .box-sprite {
-	width: 32px; height: 32px;       /* one frame size */
-	background: url("../assets/box.png") no-repeat;
+	width: 32px; height: 32px;       /* ühe kaadri suurus */
+	background: url("/assets/box.png") no-repeat;
 	image-rendering: pixelated;
 	transform: scale(4);
 	transform-origin: top left;
 }
 
+/* Karp kukub ülevalt (ekraanist väljastpoolt) oma kohale; negatiivne translate = üles */
 @keyframes drop-from-above {
 	0% {
 		translate: 0 calc(var(--drop-distance) * -1.10);
 	}
 	25% {
-		translate: 0 calc(var(--drop-distance) * -1);
+		translate: 0 calc(var(--drop-distance) * -1);    /* esimese veerandi jooksul on karp veel ekraanist väljas */
 	}
 
 	80% {
@@ -102,25 +104,28 @@ body {
 	}
 }
 
+/* kihid (z-index): vari 0 < karp 1 < kass 2 */
 #box { z-index: 1; }
 #cat { z-index: 2; }
 
+/* animatsioon käivitub, kui [hidden] eemaldatakse (kass tehakse nähtavaks) */
 #cat:not([hidden]) {
 	animation: jump-out 0.8s ease-out;
 }
- 
+
+/* kassi hüpe karbist välja */
 @keyframes jump-out {
 	0% {
 		translate: 0 0;
-		z-index: 0;
+		z-index: 0;     /* alguses karbi taga */
 	}
 	33% {
 		translate: 0 0;
 		z-index: 0;
 	}
 	66% {
-		translate: 0 -100px;
-		z-index: 2;
+		translate: 0 -100px;   /* hüppe tipp */
+		z-index: 2;            /* tipus liigub karbi ette */
 	}
 	100% {
 		translate: 0 0;
@@ -128,11 +133,13 @@ body {
 	}
 }
 
+/* JS lisab selle klassi, kui karp vahetatakse kassi vastu (vt swap() faili box.js) */
 #box.fade-out {
 	animation: fade-out 0.8s ease-out;
-	pointer-events: none;
+	pointer-events: none;   /* kadumise ajal pole karp enam klõpsatav */
 }
  
+/* Karp vajub veidi alla ja hajub; visibility: hidden lõpus hoiab selle peidus ka pärast animatsiooni */
 @keyframes fade-out {
 	0% {
 		opacity: 1;
@@ -157,30 +164,24 @@ body {
 }
 
 
-/* ---- box shadow ---- */
-
-/* Same pixel shadow as the cat's (cat.js publishes it as --pixel-shadow), twice as big.
-   Cat shadow = 55% x 16% of its 128px frame; centre 28.16px above the frame's bottom.
-   The box shares the cat's frame size and position, so the centre is 50% + 35.84px. */
+/* ---- karbi vari ---- */
 #box-shadow {
 	position: absolute;
 	left: 50%;
-	top: calc(50% + 35.84px);
+	top: calc(50% + 35.84px);              /* karbi alaserva lähedal (128px * 0.28) */
 	width:  calc(128px * 0.55 * 2);
 	height: calc(128px * 0.16 * 2);
-	translate: -50% 10%;
-	background-image: var(--pixel-shadow);
+	translate: -50% 10%;                   /* tsentreeri horisontaalselt */
+	background-image: var(--pixel-shadow); /* pilt luuakse cat.js-is (makePixelShadowURL) */
 	background-size: 100% 100%;
 	image-rendering: pixelated;
 	pointer-events: none;
-	z-index: 0;                          /* under the box (1) and the cat (2) */
+	z-index: 0;                          /* karbi (1) ja kassi (2) all */
 	animation: box-shadow-in var(--drop-time) ease-in-out both;
 	
 }
 
-/* Same keyframe offsets and easing as drop-from-above, so the shadow grows in step with the fall.
-   Halfway down (80%) it matches the cat's shadow while grabbed (scale .55, opacity .5);
-   on landing it is full size. */
+/* Samad võtmekaadrite protsendid ja kiirendus kui drop-from-above'il, nii kasvab vari kukkumisega sammu. */
 @keyframes box-shadow-in {
 	0%   { scale: 0.1;  opacity: 0; }
 	25%  { scale: 0.1;  opacity: 0; }
@@ -188,7 +189,7 @@ body {
 	100% { scale: 1;    opacity: 1; }
 }
 
-/* fades together with the box (same timing as fade-out; the shadow doesn't sink with it) */
+/* "+" = kohe järgnev naaber: vari kaob koos karbiga (eeldab, et #box-shadow on HTML-is #box järel) */
 #box.fade-out + #box-shadow {
 	animation: box-shadow-out 0.8s ease-out both;
 }

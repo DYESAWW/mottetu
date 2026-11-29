@@ -45,6 +45,7 @@ body {
 	transform: translate(-50%, -50%)
 }
 
+/* built-in charted font's background won't work without it */
 .charted {
 	font-synthesis: none;
 	text-rendering: optimizeSpeed;
