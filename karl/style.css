@@ -63,3 +63,20 @@ body {
 	from { transform: rotateZ(1440deg) translateY(400%)}
 }
 
+
+.moo {
+	display: none;
+	width: 80px;
+	height: 80px;
+	position: absolute;
+	background: url("../assets/moo.png") no-repeat;
+	background-size: contain;
+	image-rendering: pixelated;
+	animation: slide-right 10s;
+	
+}
+
+@keyframes slide-right {
+	from { opacity: 0; transform: translateX(-800%)}
+}
+
