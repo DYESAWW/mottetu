@@ -2,7 +2,7 @@ const button = document.querySelector(".button");
 const cow = document.querySelector(".cow");
 const moo = document.querySelector(".moo");
 let has_faded = false;
-
+/* Genereerib nupule ja lehmale suvalise positsiooni ekraanil. Positsioon ei saa olla ekraani servades */
 function Randomizer(element) {
 
     const min = 20
@@ -15,6 +15,8 @@ function Randomizer(element) {
 }
 Randomizer(button);
 
+
+/*Kuvab ekraanile lehma. Veendub, et fade animatsioon mängiks ainult esimesel nupu vajutusel. Seab paika ka lehma tekstikasti positsiooni.*/
 function Cow_Spawn() {
     if (has_faded == false){
         Fade();

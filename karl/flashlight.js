@@ -2,17 +2,19 @@ const spookymode = document.querySelector(".spookymode");
 const bg = document.querySelector(".bg");
 const button_pressed = false
 
-/*every time the mouse is being moved on the page, it updates the flashlight circle coordinates */
+/*hiire liigutamisel veebilehele uuendab taskulambi positsiooni */
 document.addEventListener("mousemove", (e) => {
     spookymode.style.setProperty("--x", e.clientX + "px");
     spookymode.style.setProperty("--y", e.clientY + "px");
 });
-/*updates the flashlight positon when touching the screen on mobile */
+
+/*uuendab taskulambi positsooni telefoni peal */
 document.addEventListener("touchmove", (e) => {
     spookymode.style.setProperty("--x", e.clientX + "px");
     spookymode.style.setProperty("--y", e.clientY + "px");
 });
 
+/*Animatsioon taskulambi sujuvaks kadumiseks. Iga 10 ms tagant suurendab radial-gradient'i ringi raadiust ning lõpus seab musta tasandi läbipaistvaks */
 function Fade(){
     let size = 150;
     let count = 0;
@@ -36,7 +38,5 @@ function Fade(){
     }
 
 
-/*button.addEventListener("clicked",Fade){
 
-}*/
 
