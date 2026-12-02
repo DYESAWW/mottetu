@@ -81,7 +81,7 @@ body {
 
 .box-sprite {
 	width: 32px; height: 32px;       /* ühe kaadri suurus */
-	background: url("/assets/box.png") no-repeat;
+	background: url("../assets/box.png") no-repeat;
 	image-rendering: pixelated;
 	transform: scale(4);
 	transform-origin: top left;
